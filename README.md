@@ -110,9 +110,9 @@ happened. Treat failure and refusal as user journeys. For example, keep a draft
 after an interrupted save, distinguish an unconfirmed save from a completed
 one, and give the user a clear next step.
 
-Agree on acceptance through four lenses. Apply the first three to
-consequential user tasks and the fourth to the code and trust boundaries that
-support them:
+Agree on acceptance through five lenses. Apply the first three to
+consequential user tasks and the last two to the code, trust boundaries, and
+maintenance tasks that support them:
 
 1. **User journey:** Can the intended user find, complete, and recover the task
    without unnecessary help? Use observation of representative users when
@@ -124,6 +124,11 @@ support them:
 4. **Implementation quality:** Is the implementation appropriately simple,
    secure, and demonstrably correct? Inspect the code for clarity and ownership,
    and test relevant boundaries, invariants, and failure behavior.
+5. **Developer experience:** Can another developer find the contract, safely
+   make and review a focused change, and reproduce the checks without the
+   original conversation? Keep essential decisions and evidence in the project
+   for people and agents alike. Agent success does not demonstrate human
+   maintainability.
 
 None of these lenses establishes the others. Keep evidence in the existing
 acceptance record and call out what remains unverified. See the
@@ -167,15 +172,16 @@ and interruption exits 128 plus the signal number. Other command failures retain
 their exit status (signal deaths use 128 plus the signal number). These codes can
 overlap: a command that itself exits 124 also returns 124. The `FAIL`, `TIMEOUT`
 and `INTERRUPTED` diagnostic labels distinguish those outcomes. Progress
-diagnostics identify checks by position without echoing command text; command
-output still passes through unchanged.
+diagnostics identify checks by their position in the supplied command list
+without echoing command text; command output still passes through unchanged.
 
 The helper does not call models, format, commit, discard, create logs or decide
 which tests establish acceptance. Commands inherit process permissions and may
 write files or use the network; this is **not a sandbox**. On timeout/interruption
 it terminates the command's process group, but descendants that escape that
-group are not contained. Cleanup keeps the group leader unreaped through the last
-signal to avoid reusing its process-group identity. On macOS, `ps` is used to
+group are not contained. Cleanup runs before diagnostics so a closed diagnostic
+stream does not skip it. Cleanup keeps the group leader unreaped through the
+last signal to avoid reusing its process-group identity. On macOS, `ps` is used to
 confirm the kernel's zombie-only-group `EPERM` case; a live or uninspectable group
 still reports cleanup failure without losing the timeout or interruption exit
 status. Check for partial effects before retrying after a timeout or
@@ -206,9 +212,14 @@ Unavailable values are unknown, not zero. Separate reported spending from
 estimates and reservations. No claim of economic superiority follows from a
 cheap coder run or a no-op benchmark.
 
-## Local validation
+## Local development and validation
 
-Fast checks for packaging and the single-pass helper:
+Start with this README for the public contract and [`SKILL.md`](SKILL.md) for
+agent instructions. The current workflow has only two executable tools:
+[`scripts/install.sh`](scripts/install.sh) installs a local copy, and
+[`scripts/check.py`](scripts/check.py) optionally runs trusted project checks.
+Their matching `tests/test_*.py` files exercise the public commands. Run the
+focused suites from the repository root:
 
 ```sh
 python3 tests/test_install.py
@@ -227,8 +238,10 @@ The archived [kit format](references/kit-format.md) and
 [protected-surface template](references/protected-surface.md) describe the old
 runner, not the current workflow. The distribution still contains the runner
 and fixtures, but this release does not promise v0.1 interface or workflow
-compatibility. The old runner's repeated-task `--check` is not an acceptance
-requirement for readme-loop.
+compatibility. These artifacts are not needed to understand or run the current
+workflow; use the focused commands above for changes to the installer or helper.
+The old runner's repeated-task `--check` is not an acceptance requirement for
+readme-loop.
 
 To test the old runner separately:
 

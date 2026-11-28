@@ -76,8 +76,9 @@ require an audit history of every implementation choice or a duplicate SPEC.
 ### Minimum engineering standard
 
 Software must be **simple, secure, and demonstrably correct** in both its
-implementation and its user experience. Apply the same minimum to readme-loop's
-own tools and to how you guide the user through the workflow.
+implementation, user experience, and developer experience. Apply the same
+minimum to readme-loop's own tools and to how you guide work through the
+workflow, whether developers are people, agents, or both.
 
 The front end meets user needs. The back end applies business logic to maintain
 company data integrity. Apply this distinction to user or caller interfaces
@@ -157,6 +158,25 @@ consequences of their actions.
   an actionable path forward wherever one exists. Make consequential actions
   and results reviewable. Distinguish established facts from inferences,
   predictions, and recommendations.
+
+### Developer experience principles
+
+Enable another developer to understand, change, review, and verify the software
+without relying on the implementer's memory or agent conversation.
+
+- **Simple:** Make intent, responsibilities, data flow, ownership, and side
+  effects apparent. Make relevant requirements, code, tests, and development
+  commands easy to find. Prefer conventional tooling and localized changes.
+  Keep essential decisions and rationale in existing project records or near
+  the code they govern; avoid duplicate docs and unnecessary context.
+- **Secure:** Protect existing and concurrent work, secrets, production systems,
+  and accepted requirements and checks. Bound authority and isolate execution
+  where appropriate. Make changes inspectable, reversible, and recoverable.
+- **Demonstrably correct:** Connect requirements, changes, and evidence so a
+  developer can review the result and rerun meaningful checks independently.
+  Leave usable commands and diagnostics, with material assumptions, uncertainty,
+  and limits. Successful agent maintenance is not evidence that people can
+  maintain the software.
 
 ### Incremental development
 
@@ -238,9 +258,9 @@ explicit evidence. Use an existing test target or a short section in an existing
 record—not a mandatory new document or manifest. Include successful behavior,
 consequential failures, prohibited effects and relevant cross-boundary behavior.
 Keep public examples executable where practical. Identify what satisfies each
-applicable criterion and what evidence would establish it. Use four lenses for
-acceptance. Apply the first three to consequential user tasks, and judge
-implementation quality at the relevant code and trust boundaries. Treat
+applicable criterion and what evidence would establish it. Use five lenses for
+acceptance. Apply the first three to consequential user tasks, and evaluate
+the last two at the relevant code, trust, and maintenance boundaries. Treat
 consequential failures and refusals as user journeys, not just test cases:
 
 1. **User journey — can the intended user achieve their goal?** Identify the
@@ -262,6 +282,12 @@ consequential failures and refusals as user journeys, not just test cases:
    tests cannot establish maintainability or identify unjustified complexity.
    Exercise enforcement, prohibited effects, and relevant failure behavior
    rather than assuming they hold from source review alone.
+5. **Developer experience — can another developer safely understand, change,
+   review, and verify this work?** Follow the project records from intent to
+   code and accepted checks. Where it matters, try a focused change or reproduce
+   its checks from a clean context without relying on the implementing agent's
+   account. Check preservation of unrelated work and acceptance ownership.
+   Distinguish agent or automated evidence from observed human maintainability.
 
 None of these lenses establishes the others. Use them in the existing
 acceptance record; no separate document or reviewer is required. Scale evidence
@@ -354,7 +380,9 @@ invent a new approval gate. Do not spend merely because budget remains.
 Use one concise handoff in an existing record or response:
 
 - Outcome and source state; selected README paths and scope.
-- Commands/results and user-facing evidence; important gaps and remaining risks.
+- Commands/results and evidence for the applicable lenses; leave durable paths
+  to contracts, code, and checks so another developer can reproduce the result.
+  State important gaps and remaining risks.
 - Measured elapsed time and actual reported model cost for preparation,
   implementation, evaluation/review and correction where available. Separate idle
   waits and operator effort; unavailable values are unknown, never zero. Label

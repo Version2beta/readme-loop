@@ -153,6 +153,36 @@ class CheckTests(unittest.TestCase):
                 process.kill()
             process.communicate(timeout=3)
 
+    def test_closed_diagnostic_pipe_cannot_prevent_process_group_cleanup(self):
+        for stop, status in (("timeout", 124), ("interrupt", 143)):
+            with self.subTest(stop=stop):
+                cwd = self.cwd / stop
+                cwd.mkdir()
+                limit = "0.5" if stop == "timeout" else "5"
+                # The same-group child has a bounded lifetime even on a regression.
+                command = "(sleep 1.5; touch child-survived) & touch ready; wait"
+                with subprocess.Popen(
+                    [sys.executable, str(CHECK), "--timeout", limit, "--", command, "touch later"],
+                    cwd=cwd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                ) as process:
+                    try:
+                        deadline = time.monotonic() + 4
+                        while not (cwd / "ready").exists() and process.poll() is None:
+                            self.assertLess(time.monotonic(), deadline, "command did not start")
+                            time.sleep(0.01)
+                        self.assertTrue((cwd / "ready").exists())
+                        process.stderr.close()  # No reader: the next diagnostic gets EPIPE.
+                        if stop == "interrupt":
+                            process.send_signal(signal.SIGTERM)
+                        result = process.wait(timeout=5)
+                    finally:
+                        if process.poll() is None:
+                            process.kill()
+                time.sleep(1.6)  # Give any surviving child time to leave its marker.
+                self.assertFalse((cwd / "child-survived").exists(), "process-group child survived")
+                self.assertFalse((cwd / "later").exists())
+                self.assertEqual(result, status)
+
     def test_signal_during_spawn_does_not_lose_the_child_handle(self):
         # Deliver a real signal after creation but before Popen returns to main.
         probe = f'''

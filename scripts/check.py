@@ -117,17 +117,30 @@ def main(argv=None):
         # Do not let a second signal interrupt cleanup.
         for sig in previous:
             signal.signal(sig, signal.SIG_IGN)
-        print(message, file=sys.stderr, flush=True)
-        if process is None:
-            return
+        # Cleanup must not depend on a writable diagnostic stream.
+        cleanup_error = None
+        if process is not None:
+            try:
+                stop_group(process)
+            except OSError as exc:
+                cleanup_error = exc
+
         try:
-            stop_group(process)
-        except OSError as exc:
-            print(f"CLEANUP FAILED {label}: {exc}. Check for remaining processes "
-                  "and partial effects before retrying.", file=sys.stderr, flush=True)
-        else:
-            print("Check for partial effects before retrying; stopping does not roll back changes.",
-                  file=sys.stderr, flush=True)
+            print(message, file=sys.stderr, flush=True)
+            if cleanup_error is not None:
+                print(f"CLEANUP FAILED {label}: {cleanup_error}. Check for remaining processes "
+                      "and partial effects before retrying.", file=sys.stderr, flush=True)
+            elif process is not None:
+                print("Check for partial effects before retrying; stopping does not roll back changes.",
+                      file=sys.stderr, flush=True)
+        except OSError:
+            # Python may retry a failed buffered write at exit and replace the
+            # exit status. Drain that buffer to /dev/null instead.
+            try:
+                with open(os.devnull, "w") as sink:
+                    os.dup2(sink.fileno(), sys.stderr.fileno())
+            except OSError:
+                pass  # Cleanup has already run; there is no usable diagnostic stream.
 
     try:
         for index, command in enumerate(args.commands, 1):
