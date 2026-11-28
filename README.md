@@ -29,9 +29,11 @@ bash scripts/install.sh --pi       # or --claude or --codex
 
 The installer needs Bash and copies files only. It refuses existing destinations,
 including symlinks; it does not install dependencies, change host settings, start
-models or overwrite installed user work. Updating an installed copy remains
-manual. Installing from a clone gives that clone's revision, not an assurance
-that GitHub contains unpublished local changes.
+models or overwrite installed user work. To retry after a refusal or partial
+copy, resolve any copy error, inspect the existing path, and move it to a
+backup outside the skills directory before rerunning the installer. If it is a
+symlink, move only the link. Installing from a clone gives that clone's revision,
+not an assurance that GitHub contains unpublished local changes.
 
 Start a fresh agent session **in the project being built**, then ask:
 
@@ -56,9 +58,10 @@ missing authority once, not again at each internal milestone.
    environment. Ask in one message for missing consequential permissions or
    resources, and raise newly discovered blockers promptly.
 2. **Establish acceptance.** The acceptance owner derives meaningful behavioral
-   checks from the contract, including consequential failures and prohibited
-   effects. Check that tests run and reject relevant incorrect behavior. Keep
-   accepted evaluation outside the implementer's authority to weaken.
+   checks from the contract, including relevant user experience, consequential
+   failures, and prohibited effects. Check that tests run and reject relevant
+   incorrect behavior. Keep accepted evaluation outside the implementer's
+   authority to weaken.
 3. **Implement.** Complete the agreed scope with ordinary coding tools. Internal
    milestones organize progress but do not require repeated approval or trigger
    partial delivery. Retain useful context, run focused checks while editing and
@@ -91,6 +94,40 @@ they remove material uncertainty.
 An optional reference or small independent oracle may repay its preparation
 cost on difficult or repeatedly implemented behavior. Its existence does not
 prove the requirements are right or exclude correlated defects.
+
+## Minimum engineering and user experience standard
+
+Make the user's work easier, safer, and more certain. The front end meets user
+needs; the back end enforces business rules and protects data integrity. This
+applies to graphical interfaces, commands, libraries, and APIs without
+requiring separate layers. Both domains—and readme-loop itself—must be simple,
+secure, and demonstrably correct. Review implementation clarity and trust
+boundaries as well as testing visible behavior.
+
+Agree on who needs to do what and under which conditions. Make ordinary tasks
+findable and accessible, protect user work and control, and show what actually
+happened. Treat failure and refusal as user journeys. For example, keep a draft
+after an interrupted save, distinguish an unconfirmed save from a completed
+one, and give the user a clear next step.
+
+Agree on acceptance through four lenses. Apply the first three to
+consequential user tasks and the fourth to the code and trust boundaries that
+support them:
+
+1. **User journey:** Can the intended user find, complete, and recover the task
+   without unnecessary help? Use observation of representative users when
+   needed to establish usability.
+2. **Interface behavior:** Do controls and feedback help the user before,
+   during, and after the action, including during failure and recovery?
+3. **Authoritative outcome:** Do the actual effects match the contract and what
+   the interface reports, including what must not change?
+4. **Implementation quality:** Is the implementation appropriately simple,
+   secure, and demonstrably correct? Inspect the code for clarity and ownership,
+   and test relevant boundaries, invariants, and failure behavior.
+
+None of these lenses establishes the others. Keep evidence in the existing
+acceptance record and call out what remains unverified. See the
+[skill's process for behavioral acceptance](SKILL.md#2-establish-behavioral-acceptance).
 
 ## Incremental development
 
@@ -129,7 +166,9 @@ per-command limit in seconds, not a global deadline or spending control. Exit
 and interruption exits 128 plus the signal number. Other command failures retain
 their exit status (signal deaths use 128 plus the signal number). These codes can
 overlap: a command that itself exits 124 also returns 124. The `FAIL`, `TIMEOUT`
-and `INTERRUPTED` diagnostic labels distinguish those outcomes.
+and `INTERRUPTED` diagnostic labels distinguish those outcomes. Progress
+diagnostics identify checks by position without echoing command text; command
+output still passes through unchanged.
 
 The helper does not call models, format, commit, discard, create logs or decide
 which tests establish acceptance. Commands inherit process permissions and may
@@ -138,10 +177,12 @@ it terminates the command's process group, but descendants that escape that
 group are not contained. Cleanup keeps the group leader unreaped through the last
 signal to avoid reusing its process-group identity. On macOS, `ps` is used to
 confirm the kernel's zombie-only-group `EPERM` case; a live or uninspectable group
-still reports cleanup failure rather than silently ignoring permission errors.
-On normal command exit, background services are not stopped automatically;
-commands must own their cleanup. Run only authorized
-checks in an appropriate workspace. Verify collection and source state separately; a no-tests exit 0 is not qualified
+still reports cleanup failure without losing the timeout or interruption exit
+status. Check for partial effects before retrying after a timeout or
+interruption. If cleanup fails, also check for remaining processes. Even
+successful cleanup is not a rollback. On normal command exit, background
+services are not stopped automatically; commands must own their cleanup. Run only authorized checks in an appropriate workspace. Verify
+collection and source state separately; a no-tests exit 0 is not qualified
 behavioral acceptance. Do not put secrets in command arguments or test output.
 
 ## Authority, safety and useful evidence

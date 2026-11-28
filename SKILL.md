@@ -73,6 +73,91 @@ superseded) concise in the README. Update the actual promises too. Use module
 READMEs or supporting schemas only where they resolve real ambiguity. Do not
 require an audit history of every implementation choice or a duplicate SPEC.
 
+### Minimum engineering standard
+
+Software must be **simple, secure, and demonstrably correct** in both its
+implementation and its user experience. Apply the same minimum to readme-loop's
+own tools and to how you guide the user through the workflow.
+
+The front end meets user needs. The back end applies business logic to maintain
+company data integrity. Apply this distinction to user or caller interfaces
+such as graphical controls, commands, library calls, and APIs, and to the
+authoritative logic behind them. It does not require separate processes,
+services, or layers. Interface restrictions never replace authoritative
+enforcement.
+
+- **Simple:** Prefer explicit, maintainable implementations using established
+  patterns and language conventions. Make data flow, ownership, control flow,
+  and resource lifetimes apparent. Keep responsibilities distinct and interfaces
+  narrow. Justify added abstractions, dependencies, configuration, and state by
+  actual needs, not hypothetical future requirements.
+- **Secure:** Identify trust boundaries; validate untrusted inputs and enforce
+  authorization and domain invariants at the authoritative boundary. Minimize
+  privileges, exposed capabilities, and sensitive data collection. Protect
+  secrets, existing data, work, and configuration. Use established security
+  mechanisms. Specify safe failure behavior, including under interruption,
+  cancellation, concurrency, and partial completion where relevant.
+- **Demonstrably correct:** Agree on contracts, invariants, failures, and
+  prohibited behavior before coding. Verify observable effects, including
+  negative and boundary cases, and show that checks reject relevant wrong
+  behavior. Base completion claims on execution evidence, not compilation,
+  superficial tests, or the implementer's assertion.
+
+### User experience principles
+
+Make the user's work easier, safer, and more certain.
+
+Identify the intended users, the tasks they need to accomplish, and the
+conditions in which they work. Use the following principles to resolve
+consequential gaps and make the relevant user-facing behavior explicit in the
+agreed README scope. Leave routine design choices to the implementer and do not
+expand an increment into unrelated polish. When principles compete, resolve the
+trade-off explicitly in the user's interests without compromising security or
+data integrity.
+
+**Simple:** Enable users to achieve their objectives without unnecessary
+knowledge, effort, or attention.
+
+- Organize interactions around user objectives, not implementation details.
+  Make ordinary tasks discoverable and usable without training.
+- Use familiar vocabulary, consistent behavior, and established patterns.
+  Prefer recognition to recall. Show relevant information and actions in context,
+  reveal complexity as needed, and provide help at the point of need.
+- Avoid unnecessary steps, decisions, interruptions, and repeated input. Design
+  for accessibility across abilities, devices, and circumstances. Do not trade
+  usefulness or discoverability for visual minimalism.
+
+**Secure:** Protect users from unintended consequences, exploitation, and loss
+without taking away their control.
+
+- Make correct actions easy and harmful actions difficult. Use safe defaults and
+  safeguards proportionate to the consequences. Prefer prevention to warnings
+  and reversibility to confirmation. When an operation cannot be made
+  reversible, communicate its material consequences before obtaining deliberate
+  authorization.
+- Preserve work through errors, interruptions, and failures. Support
+  cancellation, correction, recovery, and reversal wherever practical.
+- Show only contextually appropriate information and actions. Explain unavailable
+  actions when that helps the user proceed. Protect privacy, require appropriate
+  authorization for consequential actions, and respect the user's time,
+  attention, intentions, and control.
+
+**Demonstrably correct:** Enable users to anticipate, observe, and verify the
+consequences of their actions.
+
+- Make relevant state and expected consequences clear. Acknowledge interactions
+  promptly and meaningfully. Prefer feedback visible in the outcome itself to a
+  separate notification. Present the strongest reliable evidence in the simplest
+  sufficient form.
+- Distinguish pending, blocked, completed, partially completed, failed, and
+  uncertain outcomes. Never show intent, submission, or acceptance as successful
+  execution.
+  Ground displayed outcomes in authoritative evidence.
+- Explain unexpected outcomes. When an operation fails or is refused, provide
+  an actionable path forward wherever one exists. Make consequential actions
+  and results reviewable. Distinguish established facts from inferences,
+  predictions, and recommendations.
+
 ### Incremental development
 
 A README is a living contract. Subsequent invocations may extend, revise,
@@ -123,11 +208,12 @@ Before implementation, walk every required acceptance check, including final
 integration, safety/failure cases and recovery. For each, identify what must run,
 what evidence would count, and what it needs: the exact host or environment,
 fixtures and services, toolchains and isolation, permitted data and model
-routes, and any approvals or time windows. Inspect what is actually available;
-an installed tool is not a provisioned environment, and a compile or simulated
-pass does not supply missing runtime evidence. Reuse established facts and do
-ordinary local discovery without asking. Keep this proportional: a few lines in
-the initial plan can be enough; no separate document is required.
+routes, and any participants, approvals, or time windows. Inspect what is
+actually available; an installed tool is not a provisioned environment, and a
+compile or simulated pass does not supply missing runtime evidence. Reuse
+established facts and do ordinary local discovery without asking. Keep this
+proportional: a few lines in the initial plan can be enough; no separate
+document is required.
 
 If anything essential is missing, **ask before starting the affected work**.
 Batch all known consequential gaps in one message. For each, say exactly what
@@ -151,7 +237,37 @@ Before coding, map the important README promises to executable checks or other
 explicit evidence. Use an existing test target or a short section in an existing
 record—not a mandatory new document or manifest. Include successful behavior,
 consequential failures, prohibited effects and relevant cross-boundary behavior.
-Keep public examples executable where practical.
+Keep public examples executable where practical. Identify what satisfies each
+applicable criterion and what evidence would establish it. Use four lenses for
+acceptance. Apply the first three to consequential user tasks, and judge
+implementation quality at the relevant code and trust boundaries. Treat
+consequential failures and refusals as user journeys, not just test cases:
+
+1. **User journey — can the intended user achieve their goal?** Identify the
+   user, starting conditions, and intended outcome. Cover how they find and
+   complete the task, and what they can do if it fails or is refused. Observe
+   representative users where needed to assess task completion, cognitive load,
+   and unnecessary help or friction.
+2. **Interface behavior — does the interface help them do it?** Check what users
+   can see and do before, during, and after the action. Verify relevant
+   accessibility, responsiveness, and feedback. Exercise relevant error,
+   interruption, cancellation, and recovery scenarios.
+3. **Authoritative outcome — did the right thing actually happen?** Check the
+   resulting state and effects against the contract, including what must not
+   change. Verify that displayed results match authoritative evidence and that
+   permissions and business rules hold independently of interface restrictions.
+4. **Implementation quality — is the implementation appropriately simple,
+   secure, and demonstrably correct?** Inspect the relevant data and control
+   flow, ownership, lifecycle, and trust boundaries. Use source judgment where
+   tests cannot establish maintainability or identify unjustified complexity.
+   Exercise enforcement, prohibited effects, and relevant failure behavior
+   rather than assuming they hold from source review alone.
+
+None of these lenses establishes the others. Use them in the existing
+acceptance record; no separate document or reviewer is required. Scale evidence
+to the consequences, reuse what still applies, and put required users,
+environments, and other conditions in preflight. Give a concern explicit
+coverage if its distinct criterion or evidence would otherwise get lost.
 
 Prefer public interfaces and observable effects. Do not freeze production
 architecture merely to match a reference. Use the smallest external fixture or
@@ -177,6 +293,12 @@ Keep useful implementation context across edits; do not launch a fresh model
 for each small function or test. The implementer may maintain a private task
 breakdown without imposing a microtask protocol on the project.
 
+Give progress at meaningful transitions or when a blocker changes what the user
+can do. Distinguish intent, work in progress, and confirmed results. On failure,
+refusal, or interruption, say what changed or remains uncertain and give the
+smallest safe next step wherever one exists. Do not imply that a retry is safe
+until relevant partial effects are understood.
+
 Run focused checks while editing. After a meaningful change, run the appropriate
 regression checks; at final acceptance, run all required checks on the actual
 candidate. Do not repeat earlier task checks quadratically. Repetition must
@@ -201,6 +323,11 @@ artifacts. Checks must not silently modify accepted source; use disposable
 snapshots/external fixtures where required and inspect relevant final state.
 Run representative user-facing behavior, not just compilation. Judge only what
 was actually exercised; simulation and source review are not live integration.
+Evaluate all applicable acceptance lenses on the candidate. A usable product
+with passing functional tests can still be needlessly complex or insecure.
+Report material findings and evidence for each lens; do not add a review stage
+or empty checklist. Mark missing evidence as not verified, not passed, and
+explain why if a lens does not apply.
 
 At the agreed completion boundary, seek one bounded independent review when authorized,
 focusing on requirements, consequential failures and acceptance gaps. Independent
@@ -233,6 +360,18 @@ Use one concise handoff in an existing record or response:
   waits and operator effort; unavailable values are unknown, never zero. Label
   estimates, billing reservations and reported costs separately.
 - Deferred decisions, permissions still needed and the smallest next useful step.
+
+Keep claims scoped to the behavior and evidence at hand:
+
+- **Prescribed:** The instructions require the behavior. That does not show
+  that it was followed or enforced.
+- **Exercised:** An agent attempted to follow the instructions. A walkthrough
+  shows what was attempted and observed, not consistent application.
+- **Verified:** Evidence establishes satisfaction of an explicit criterion for
+  this candidate under stated conditions. Report failed checks separately.
+- **Validated:** Representative users demonstrated that the resulting experience
+  meets the needs in question. An agent walkthrough or automated check does not
+  substitute for that observation.
 
 Do not add a telemetry platform to measure one assignment. Do not infer economic
 superiority from cheap coding, passing tests or one successful assignment.

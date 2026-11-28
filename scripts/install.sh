@@ -21,19 +21,38 @@ esac
 source_dir=$(cd "$(dirname "$0")/.." && pwd)
 parent="$HOME/$skill_path"
 dest="$parent/readme-loop"
+
+retry_with_backup() {
+  printf 'Before retrying, inspect the path and move it, if present, to a backup outside the skills directory.\n'
+  printf 'If it is a symbolic link, move the link, not its target. Then rerun: bash scripts/install.sh %s\n' "$1"
+}
+
 # Preflight before creating the destination.
 for entry in SKILL.md README.md references scripts tests; do
-  [ -e "$source_dir/$entry" ] || { echo "Missing package file: $entry" >&2; exit 1; }
+  if [ ! -e "$source_dir/$entry" ]; then
+    printf 'Missing package file: %s. Use a complete checkout or distribution and retry.\n' "$entry" >&2
+    exit 1
+  fi
 done
-mkdir -p "$parent"
-if ! mkdir "$dest" 2>/dev/null; then
-  echo "Cannot create $dest; an existing installation will not be overwritten." >&2
+if ! mkdir -p "$parent"; then
+  printf 'Check that the parent path is a writable directory: %s\n' "$parent" >&2
+  exit 1
+fi
+if ! mkdir "$dest"; then
+  if [ -L "$dest" ] || [ -e "$dest" ]; then
+    printf 'An existing path will not be overwritten: %s\n' "$dest" >&2
+    retry_with_backup "$1" >&2
+  else
+    printf 'Check that the parent path is a writable directory: %s\n' "$parent" >&2
+  fi
   exit 1
 fi
 # mkdir above claims a new directory atomically, including against symlinks.
 if ! cp -R "$source_dir/SKILL.md" "$source_dir/README.md" \
   "$source_dir/references" "$source_dir/scripts" "$source_dir/tests" "$dest/"; then
-  echo "Copy failed; incomplete installation remains at $dest. Inspect it before retrying." >&2
+  printf 'Copy failed; a partial installation may remain at %s.\n' "$dest" >&2
+  printf 'Resolve the copy error first.\n' >&2
+  retry_with_backup "$1" >&2
   exit 1
 fi
 printf 'Installed: %s\nStart a fresh agent session in your project, then use %s.\n' "$dest" "$invocation"
