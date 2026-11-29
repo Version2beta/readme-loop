@@ -249,7 +249,7 @@ finally:
         self.assertEqual(self.run_check("--", "kill -TERM $$").returncode, 143)
 
     def test_exit_zero_is_not_claimed_to_prove_test_collection(self):
-        # Deliberately no tests. Qualification belongs to the acceptance owner.
+        # Deliberately no tests: process success does not establish acceptance.
         result = self.run_check("--", "true")
         self.assertEqual(result.returncode, 0)
         self.assertNotIn("tests passed", result.stdout)
@@ -258,6 +258,7 @@ finally:
         result = self.run_check("--help")
         self.assertEqual(result.returncode, 0)
         self.assertIn("not a sandbox", result.stdout.lower())
+        self.assertIn("agents or call models", " ".join(result.stdout.split()))
         self.assertEqual(list(self.cwd.iterdir()), [])
 
 

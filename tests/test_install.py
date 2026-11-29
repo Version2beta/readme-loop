@@ -23,17 +23,17 @@ class InstallTests(unittest.TestCase):
             capture_output=True, text=True,
         )
 
-    def test_complete_copy_without_private_or_draft_files(self):
+    def test_install_copies_only_the_skill_and_current_tools(self):
         result = self.run_install("--claude")
         self.assertEqual(result.returncode, 0, result.stderr)
-        for entry in ("SKILL.md", "README.md", "references", "scripts", "tests"):
-            source = ROOT / entry
-            files = [source] if source.is_file() else [p for p in source.rglob("*") if p.is_file()]
-            for path in files:
-                relative = path.relative_to(ROOT)
-                self.assertEqual(path.read_bytes(), (self.dest / relative).read_bytes(), str(relative))
-        self.assertFalse((self.dest / ".wtha").exists())
-        self.assertFalse((self.dest / "ARTICLE-DRAFT.md").exists())
+        expected = {Path(p) for p in (
+            "SKILL.md", "README.md", "scripts/install.sh", "scripts/check.py",
+            "tests/test_install.py", "tests/test_check.py",
+        )}
+        actual = {p.relative_to(self.dest) for p in self.dest.rglob("*") if p.is_file()}
+        self.assertEqual(actual, expected)
+        for path in expected:
+            self.assertEqual((ROOT / path).read_bytes(), (self.dest / path).read_bytes(), str(path))
 
     def test_pi_and_codex_paths_and_overwrite_protection(self):
         for flag, folder in (("--pi", ".pi/agent/skills"), ("--codex", ".agents/skills")):
@@ -42,7 +42,8 @@ class InstallTests(unittest.TestCase):
                 result = self.run_install(flag)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual((dest / "SKILL.md").read_bytes(), (ROOT / "SKILL.md").read_bytes())
-                self.assertEqual((dest / "scripts/loop.sh").read_bytes(), (ROOT / "scripts/loop.sh").read_bytes())
+                self.assertEqual((dest / "scripts/check.py").read_bytes(), (ROOT / "scripts/check.py").read_bytes())
+                self.assertFalse((dest / "scripts/loop.sh").exists())
                 (dest / "SKILL.md").write_text("owner changes")
                 self.assertNotEqual(self.run_install(flag).returncode, 0)
                 self.assertEqual((dest / "SKILL.md").read_text(), "owner changes")

@@ -86,7 +86,8 @@ def stop_group(process):
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Run each trusted Bash command once; stop at the first failure.",
-        epilog="Not a sandbox. No models, commits or discards; commands keep their own side effects.",
+        epilog=("Not a sandbox. Only run trusted deterministic commands that do not launch "
+                "agents or call models. Commands keep their own side effects."),
     )
     parser.add_argument("--cwd", type=Path, default=Path.cwd(), help="project directory")
     parser.add_argument("--timeout", type=positive_seconds, default=300,

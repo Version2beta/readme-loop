@@ -1,6 +1,6 @@
 ---
 name: readme-loop
-description: Complete the agreed README scope in one invocation, with independently owned behavioral acceptance. Use for README discovery, clarification, implementation, evaluation and bounded corrective work. References and elaborate kits are optional, not prerequisites.
+description: One agent completes the agreed README scope in one invocation, from clarification through deterministic behavioral verification and correction. No delegation, secondary model calls, or task kit.
 license: MIT
 metadata:
   version: "0.2.0"
@@ -12,14 +12,22 @@ Agree through the README. Implement freely. Accept through behavioral evidence.
 Optimize total engineering cost and time to a useful, adequately correct result,
 not coder cost, artifact count or verification volume in isolation.
 
-This is an independent workflow, not a front end to another specification loop.
-The default is **README → acceptance → implementation → evaluation → delivery**
-for the entire agreed scope in one invocation. Internal milestones organize work;
-they are not automatic approval gates or permission to stop at a partial product.
-Narrow the deliverable only when the owner explicitly requests or approves that
-narrower scope. Progress reports do not transfer responsibility back to the owner.
-No dedicated specification, private reference implementation, task manifest,
-stubs, copied runner or new agent is required merely to use this skill.
+One agent, one continuing implementation context, one authorized invocation,
+and one complete agreed deliverable are mandatory. The same agent clarifies
+requirements, prepares acceptance, implements, tests, evaluates, corrects, and
+delivers. Never launch, request, schedule, or delegate work to another agent,
+including acceptance authors, independent model reviewers, researchers,
+implementation or correction workers, supervisors, and parallel or recursive
+agents. Never make secondary model calls, including for judgment or verification.
+No configuration, invocation argument, or authorization within this run
+overrides this rule. An owner may commission independent review outside readme-loop.
+
+Retain accumulated context throughout. Do not intentionally switch contexts,
+fork the work, or hand off an unfinished run. Host-managed compaction and
+interruption recovery may resume the same work while preserving useful context.
+Internal milestones organize work without creating separate invocations,
+delivery stages, or approval gates. Do not create a reference implementation
+or require a specification kit, task manifest, stubs, or copied runner.
 
 Resolve bundled paths from this skill's directory. Work in the owner's supplied
 project, or the current directory if unambiguous—not in the installed skill.
@@ -31,20 +39,20 @@ Installation and invocation are described in [README.md](README.md).
 - A README is a candidate contract, not automatic approval. Obtain actual approval
   of the requested scope and changed promises. Honor existing approvals without asking
   again; never label recommendations or silence as approval.
-- Work within authorized local actions. Paid model calls, additional agents,
-  commits, discards, installation, remote changes and production actions require
-  applicable explicit authorization. Before paid work, establish the authorized
-  model routes, billing source, applicable spending control and stop conditions.
-  Carry forward applicable answers already given, including owner-confirmed
-  external caps. Do not ask again or require a duplicate local cap. External
-  enforcement does not itself authorize a new route or paid calls.
+- Work within authorized local actions. Commits, discards, installation,
+  remote changes, production actions, and paid use of the executing agent
+  require applicable explicit authorization. Before paid execution, establish
+  the agent's model route, billing source, applicable spending control, and
+  stop conditions. Reuse applicable answers, including owner-confirmed external
+  caps. External caps do not authorize a new route or secondary model calls.
 - Do not install dependencies, bypass permissions or silently change models.
   A timeout or prompt instruction is not a monetary spending limit.
-- Protect accepted requirements and evaluation from implementation changes.
-  File protection is not a security sandbox. Use an appropriately isolated
-  workspace and externally controlled evaluation when the risk requires it.
+- Protect accepted requirements and the meaning of acceptance checks from
+  implementation changes. Use an appropriately isolated workspace and run
+  checks against the candidate from outside its trust boundary when risk
+  warrants it. Execute those checks yourself. File protection is not a sandbox.
 - New behavior, data access, destructive effects or other authority outside the
-  agreed scope block affected work. Defer it and continue independent work only
+  agreed scope block affected work. Continue unblocked work yourself only
   within the owner's permission; do not keep retrying an unresolved decision.
 
 ## 1. Read, clarify and agree
@@ -198,11 +206,11 @@ When working on an existing project:
   wherever they remain applicable.
 - Identify dependencies and affected guarantees, including interactions with
   unchanged functionality.
-- Establish independent acceptance for new or changed behavior before
+- Establish behavioral acceptance for new or changed behavior before
   implementing it.
 - Preserve unchanged acceptance obligations. When an approved requirement
-  supersedes an earlier one, update the affected acceptance checks through the
-  acceptance owner.
+  supersedes an earlier one, update only the affected acceptance checks and
+  record why their expected behavior changed.
 - Do not assume removing a promise from the README necessarily authorizes
   removing working functionality, breaking compatibility, or deleting data.
 - Make the smallest complete implementation change that satisfies the agreed
@@ -227,8 +235,8 @@ semantic change and its consequences.
 Before implementation, walk every required acceptance check, including final
 integration, safety/failure cases and recovery. For each, identify what must run,
 what evidence would count, and what it needs: the exact host or environment,
-fixtures and services, toolchains and isolation, permitted data and model
-routes, and any participants, approvals, or time windows. Inspect what is
+fixtures and services, toolchains and isolation, permitted data, and any
+participants, approvals, or time windows. Inspect what is
 actually available; an installed tool is not a provisioned environment, and a
 compile or simulated pass does not supply missing runtime evidence. Reuse
 established facts and do ordinary local discovery without asking. Keep this
@@ -244,17 +252,16 @@ implementation or setup work from an owner decision, execution permission, or
 resource only the owner can provide. A grant exercised inside the product under
 test is not permission to install, spend, access a host, or reboot it.
 
-If a gap remains open, say what is blocked and continue independent work within
-existing authority. If a new blocker appears, raise it promptly with a concrete
-request; do not save it for handoff. Do not quietly drop a required check or
+If a gap remains open, say what is blocked and continue unblocked work yourself
+within existing authority. Raise a new blocker promptly with a concrete request. Do not quietly drop a required check or
 replace it with a weaker one. This preflight is not a new approval gate for
 routine work or a reason to ask again at each milestone.
 
 ## 2. Establish behavioral acceptance
 
-The acceptance owner defines success; the implementer supplies the solution.
-Before coding, map the important README promises to executable checks or other
-explicit evidence. Use an existing test target or a short section in an existing
+The approved README and incorporated contracts define success. Before coding,
+the executing agent maps their important promises to deterministic behavioral
+checks or other explicit evidence. Use an existing test target or a short section in an existing
 record—not a mandatory new document or manifest. Include successful behavior,
 consequential failures, prohibited effects and relevant cross-boundary behavior.
 Keep public examples executable where practical. Identify what satisfies each
@@ -284,15 +291,14 @@ consequential failures and refusals as user journeys, not just test cases:
    rather than assuming they hold from source review alone.
 5. **Developer experience — can another developer safely understand, change,
    review, and verify this work?** Follow the project records from intent to
-   code and accepted checks. Where it matters, try a focused change or reproduce
-   its checks from a clean context without relying on the implementing agent's
-   account. Check preservation of unrelated work and acceptance ownership.
-   Distinguish agent or automated evidence from observed human maintainability.
+   code and accepted checks. Where it matters, reproduce the checks in a clean
+   workspace using only project records, while retaining the same agent context.
+   Check preservation of unrelated work and accepted requirements. Distinguish
+   agent or automated evidence from observed human maintainability.
 
 None of these lenses establishes the others. Use them in the existing
-acceptance record; no separate document or reviewer is required. Scale evidence
-to the consequences, reuse what still applies, and put required users,
-environments, and other conditions in preflight. Give a concern explicit
+acceptance record. Scale evidence to the consequences, reuse what still applies,
+and put required users, environments, and other conditions in preflight. Give a concern explicit
 coverage if its distinct criterion or evidence would otherwise get lost.
 
 Prefer public interfaces and observable effects. Do not freeze production
@@ -305,19 +311,23 @@ Check collection and representative wrong behavior: an empty run, skipped test,
 setup/compilation failure or plausible stub must not establish success. Record
 what rejects meaningful incorrect behavior; a generic exit-0 command alone does
 not establish that behavioral tests ran. Qualify only to the depth the risk needs.
-A second complete implementation is not the default test-qualification method.
+Use focused fixtures or small deterministic oracles, not a second implementation.
 
-The implementer may add development tests, but must not change accepted checks,
-fixtures or promises to make its implementation pass. Evidence requiring an
-acceptance correction returns to its owner; preserve the finding and re-evaluate
-without silently changing the meaning of success.
+Checks must be reproducible without the implementing agent's verdict. That
+makes evidence independently executable, not independently authored or reviewed.
+Do not weaken accepted checks, fixtures, or promises to make a candidate pass.
+Correct a faulty check against the approved contract, record the reason, and
+show that the corrected check rejects relevant wrong behavior. Ask the owner
+only if a change to the approved contract is necessary.
 
 ## 3. Complete the agreed scope
 
-Use the host's ordinary coding tools and project-native build/test commands.
-Keep useful implementation context across edits; do not launch a fresh model
-for each small function or test. The implementer may maintain a private task
-breakdown without imposing a microtask protocol on the project.
+Use ordinary coding tools and deterministic project-native build and test
+commands, including for mechanical work. Do not use a command, script, extension,
+or background job that launches agents or makes secondary model calls. In
+particular, the repository's historical runner is not part of readme-loop.
+Organize work privately as needed without turning it into orchestration or
+repeating investigation in a new context.
 
 Give progress at meaningful transitions or when a blocker changes what the user
 can do. Distinguish intent, work in progress, and confirmed results. On failure,
@@ -330,10 +340,6 @@ regression checks; at final acceptance, run all required checks on the actual
 candidate. Do not repeat earlier task checks quadratically. Repetition must
 answer a specific question about ordering, timing, concurrency or instability.
 
-Prefer inexpensive models where effective, but compare total cost and time.
-Escalate only within approved model/budget limits when evidence makes that cheaper
-than continued retries. No fallback model is selected silently.
-
 Native checks are the default; no bundled runner is required. If useful,
 `python3 <skill-dir>/scripts/check.py --cwd <project> --timeout 300 -- 'command' ...`
 runs trusted commands serially, at most once each, stopping at first failure.
@@ -341,9 +347,9 @@ Read its help before use. It does not call models, format, commit, discard,
 protect files, verify test collection or assert source immutability. It is not
 a sandbox or an autonomous implementation controller.
 
-## 4. Evaluate, review and correct within a limit
+## 4. Evaluate and correct in the same context
 
-Use the accepted evaluation, not the implementer's completion message. Identify
+Run the accepted checks and inspect authoritative outcomes yourself. Identify
 the candidate revision or dirty state, exact commands, outcomes and relevant
 artifacts. Checks must not silently modify accepted source; use disposable
 snapshots/external fixtures where required and inspect relevant final state.
@@ -355,36 +361,30 @@ Report material findings and evidence for each lens; do not add a review stage
 or empty checklist. Mark missing evidence as not verified, not passed, and
 explain why if a lens does not apply.
 
-At the agreed completion boundary, seek one bounded independent review when authorized,
-focusing on requirements, consequential failures and acceptance gaps. Independent
-review needs a separate execution context; self-review is not independent, and
-same-model correlation remains a limitation. Do not launch reviewers without
-permission or claim review/approval on someone's behalf.
+Correct defects directly in the same session. Recheck affected guarantees and
+necessary regressions against the corrected candidate. A serious unresolved
+failure blocks acceptance; a correction limit is not permission to ship it.
+Report self-review as self-review, and do not claim independent authorship,
+independent review, or human validation without evidence.
 
-Batch findings into one correction pass and recheck the affected guarantees plus
-necessary regression coverage. Further broad review requires a material reason,
-not merely another minor finding. A serious unresolved defect blocks acceptance;
-a review/correction limit is not permission to ship it. Record low-impact or
-unrelated improvements without extending the assignment indefinitely.
-
-Finish only when the entire agreed scope meets its acceptance/review boundary.
+Finish only when the entire agreed deliverable meets its acceptance criteria.
 Stop early only at an explicit owner-requested partial-delivery boundary, an
 execution/time/spend/retry limit, or a consequential decision/authority gap that
 blocks safe progress. Report such work as partial or blocked, never complete.
-Do not stop merely because an internal milestone passed. Use host-supported
-continuation within existing authority when context needs refreshing; do not
-invent a new approval gate. Do not spend merely because budget remains.
+Do not stop merely because an internal milestone passed. When compaction or
+interruption recovery is necessary, use host-supported continuation of the
+same run and retain its context. Do not spend merely because budget remains.
 
 ## 5. Deliver evidence and economics, not ceremony
 
-Use one concise handoff in an existing record or response:
+Deliver one concise result in an existing record or response:
 
 - Outcome and source state; selected README paths and scope.
 - Commands/results and evidence for the applicable lenses; leave durable paths
   to contracts, code, and checks so another developer can reproduce the result.
   State important gaps and remaining risks.
 - Measured elapsed time and actual reported model cost for preparation,
-  implementation, evaluation/review and correction where available. Separate idle
+  implementation, evaluation and correction where available. Separate idle
   waits and operator effort; unavailable values are unknown, never zero. Label
   estimates, billing reservations and reported costs separately.
 - Deferred decisions, permissions still needed and the smallest next useful step.
@@ -404,16 +404,15 @@ Keep claims scoped to the behavior and evidence at hand:
 Do not add a telemetry platform to measure one assignment. Do not infer economic
 superiority from cheap coding, passing tests or one successful assignment.
 
-## Selective escalation
+## Targeted verification
 
 Add work only to close an important uncertainty:
 
 - A feasibility experiment for an uncertain boundary.
 - A small independent oracle/property test for difficult logic.
 - Differential checks for an existing implementation's observable behavior.
-- Targeted stronger review/isolation for destructive or sensitive effects.
-- A durable private reference only when risk or repeated reuse justifies its
-  cost. Keep it outside the candidate and disclose shared-assumption risks.
+- Stronger isolation or focused deterministic checks for destructive or
+  sensitive effects.
 
 This does not automatically switch workflows or add another specification kit.
 
@@ -421,7 +420,5 @@ This does not automatically switch workflows or add another specification kit.
 
 Use a supported persistent host/job when unattended execution is authorized.
 Record where status, outputs and stop controls live, and verify actual progress.
-A controller that only schedules work is not a competing repository writer:
-the delegated implementation worker is the sole writer. Never wait for that
-controller to exit while it is waiting for your result. Diagnose an actual
-coordination failure rather than restarting an unchanged failure indefinitely.
+The host may keep the same invocation running or resume it after interruption.
+Do not schedule another agent or start a replacement implementation session.

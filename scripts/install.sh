@@ -27,10 +27,13 @@ retry_with_backup() {
   printf 'If it is a symbolic link, move the link, not its target. Then rerun: bash scripts/install.sh %s\n' "$1"
 }
 
-# Preflight before creating the destination.
-for entry in SKILL.md README.md references scripts tests; do
-  if [ ! -e "$source_dir/$entry" ]; then
-    printf 'Missing package file: %s. Use a complete checkout or distribution and retry.\n' "$entry" >&2
+# Preflight an explicit package: never install the historical model runner.
+docs=("$source_dir/SKILL.md" "$source_dir/README.md")
+scripts=("$source_dir/scripts/install.sh" "$source_dir/scripts/check.py")
+tests=("$source_dir/tests/test_install.py" "$source_dir/tests/test_check.py")
+for entry in "${docs[@]}" "${scripts[@]}" "${tests[@]}"; do
+  if [ ! -f "$entry" ]; then
+    printf 'Missing package file: %s. Use a complete checkout or distribution and retry.\n' "${entry#"$source_dir/"}" >&2
     exit 1
   fi
 done
@@ -48,8 +51,10 @@ if ! mkdir "$dest"; then
   exit 1
 fi
 # mkdir above claims a new directory atomically, including against symlinks.
-if ! cp -R "$source_dir/SKILL.md" "$source_dir/README.md" \
-  "$source_dir/references" "$source_dir/scripts" "$source_dir/tests" "$dest/"; then
+if ! mkdir "$dest/scripts" "$dest/tests" ||
+   ! cp "${docs[@]}" "$dest/" ||
+   ! cp "${scripts[@]}" "$dest/scripts/" ||
+   ! cp "${tests[@]}" "$dest/tests/"; then
   printf 'Copy failed; a partial installation may remain at %s.\n' "$dest" >&2
   printf 'Resolve the copy error first.\n' >&2
   retry_with_backup "$1" >&2
