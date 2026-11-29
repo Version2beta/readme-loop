@@ -86,7 +86,8 @@ def stop_group(process):
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Run each trusted Bash command once; stop at the first failure.",
-        epilog="Not a sandbox. No models, commits or discards; commands keep their own side effects.",
+        epilog=("Not a sandbox. Only run trusted deterministic commands that do not launch "
+                "agents or call models. Commands keep their own side effects."),
     )
     parser.add_argument("--cwd", type=Path, default=Path.cwd(), help="project directory")
     parser.add_argument("--timeout", type=positive_seconds, default=300,
@@ -112,10 +113,40 @@ def main(argv=None):
             raise Interrupted(signum)
 
     previous = {sig: signal.signal(sig, interrupt) for sig in (signal.SIGINT, signal.SIGTERM)}
+
+    def report_stop(process, label, message):
+        # Do not let a second signal interrupt cleanup.
+        for sig in previous:
+            signal.signal(sig, signal.SIG_IGN)
+        # Cleanup must not depend on a writable diagnostic stream.
+        cleanup_error = None
+        if process is not None:
+            try:
+                stop_group(process)
+            except OSError as exc:
+                cleanup_error = exc
+
+        try:
+            print(message, file=sys.stderr, flush=True)
+            if cleanup_error is not None:
+                print(f"CLEANUP FAILED {label}: {cleanup_error}. Check for remaining processes "
+                      "and partial effects before retrying.", file=sys.stderr, flush=True)
+            elif process is not None:
+                print("Check for partial effects before retrying; stopping does not roll back changes.",
+                      file=sys.stderr, flush=True)
+        except OSError:
+            # Python may retry a failed buffered write at exit and replace the
+            # exit status. Drain that buffer to /dev/null instead.
+            try:
+                with open(os.devnull, "w") as sink:
+                    os.dup2(sink.fileno(), sys.stderr.fileno())
+            except OSError:
+                pass  # Cleanup has already run; there is no usable diagnostic stream.
+
     try:
         for index, command in enumerate(args.commands, 1):
             label = f"check {index}/{len(args.commands)}"
-            print(f"RUN  {label}: {command}", flush=True)
+            print(f"RUN  {label}", flush=True)
             start = time.monotonic()
             process = None
             try:
@@ -129,21 +160,16 @@ def main(argv=None):
                     raise Interrupted(pending_signal)
                 rc = process.wait(timeout=args.timeout)
             except subprocess.TimeoutExpired:
-                for sig in previous:
-                    signal.signal(sig, signal.SIG_IGN)
-                stop_group(process)
-                print(f"TIMEOUT {label} after {args.timeout:g}s", file=sys.stderr, flush=True)
+                report_stop(process, label, f"TIMEOUT {label} after {args.timeout:g}s")
                 return 124
             except Interrupted as exc:
-                if process is not None:
-                    # A second termination signal must not interrupt cleanup.
-                    for sig in previous:
-                        signal.signal(sig, signal.SIG_IGN)
-                    stop_group(process)
-                print(f"INTERRUPTED {label} (signal {exc.signum})", file=sys.stderr, flush=True)
+                report_stop(process, label, f"INTERRUPTED {label} (signal {exc.signum})")
                 return 128 + exc.signum
             except OSError as exc:
                 print(f"ERROR {label}: {exc}", file=sys.stderr, flush=True)
+                if process is None:
+                    print("Check that Bash is on PATH and that the working directory is accessible.",
+                          file=sys.stderr, flush=True)
                 return 2
             if rc < 0:
                 rc = 128 - rc
