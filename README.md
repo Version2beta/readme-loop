@@ -1,6 +1,6 @@
 # readme-loop
 
-**Agree through the README. Implement freely. Accept through behavioral evidence.**
+**Agree through the README. Implement freely. Demonstrate correctness through behavioral testing.**
 
 readme-loop is a coding-agent skill for building and extending software from an
 agreed user-facing contract. Its objective is minimum total engineering cost and
@@ -9,8 +9,8 @@ spending or maximum verification volume.
 
 Readme-loop uses one agent, one continuing context, and one authorized
 invocation to deliver the entire agreed scope. It is independent of spec-loop
-and does not use its kit format or runner. The published v0.2.0 is a development
-release, not a production-ready release.
+and does not use its kit format or runner. Version 0.3.0 is a development
+version, not a production-ready release.
 
 ## Install and start
 
@@ -34,7 +34,10 @@ models or overwrite installed user work. To retry after a refusal or partial
 copy, resolve any copy error, inspect the existing path, and move it to a
 backup outside the skills directory before rerunning the installer. If it is a
 symlink, move only the link. Installing from a clone gives that clone's revision,
-not an assurance that GitHub contains unpublished local changes.
+not an assurance that GitHub contains unpublished local changes. If you already
+use a symlink to a source checkout, updating that checkout updates the skill files
+without reinstalling. In an active Pi session, use `/reload` to refresh skill
+discovery.
 
 Start a fresh agent session **in the project being built**, then ask:
 
@@ -72,7 +75,8 @@ These controls narrow tool availability. They do not prevent Bash, a shell
 command, or an integration from launching another agent or contacting a model
 provider. Use only trusted deterministic commands and disable other model-capable
 integrations as applicable. Readme-loop does not install a policy extension or
-sandbox. The owner may commission an independent review outside this workflow.
+sandbox. Contract-required review does not authorize another agent or model call
+from this run.
 
 ## The normal workflow
 
@@ -83,20 +87,21 @@ sandbox. The owner may commission an independent review outside this workflow.
    coding, check that every required acceptance step can run in its intended
    environment. Ask in one message for missing consequential permissions or
    resources, and raise newly discovered blockers promptly.
-2. **Establish acceptance.** Before implementation, the same agent derives
-   deterministic behavioral checks from the approved README and incorporated
-   contracts. Include relevant user experience, failures, and prohibited
-   effects. Show that the checks reject meaningful incorrect behavior. Do not
-   weaken them to make a candidate pass.
+2. **Design tests.** The same agent derives meaningful tests from the approved
+   README and incorporated contracts, preferably before implementing the
+   affected behavior. Use project-native unit, behavioral, integration, and
+   end-to-end tests where appropriate. Verify actual effects, including
+   consequential failures and effects that must not happen.
 3. **Implement.** Complete the agreed scope in the same context using ordinary
    coding tools and focused checks. The agent makes routine engineering
    decisions. Internal milestones do not trigger approval or partial delivery.
-4. **Evaluate and correct.** Run the accepted checks on the candidate and inspect
-   authoritative outcomes. Correct defects in the same session and rerun the
-   affected checks. A serious unresolved defect blocks acceptance.
-5. **Deliver.** Report evidence, spending and time where available, and
-   limitations. Reproducible checks are not proof of independent authorship,
-   independent review, or human validation.
+4. **Evaluate and correct.** Run the required tests on the candidate and inspect
+   actual results. Correct defects and rerun affected checks in the same session.
+   Preserve accepted requirements and regression coverage. If a test is wrong,
+   explain the correction against the agreed contract; do not weaken it to pass.
+   A serious unresolved defect blocks acceptance.
+5. **Deliver.** Report what ran, what it demonstrated, what remains unverified,
+   and spending and time where available.
 
 The same agent owns the run through verification and correction. Do not switch
 contexts or hand work to another agent. Host-managed compaction and interruption
@@ -107,12 +112,21 @@ scope as partial or blocked, not complete.
 The operational instructions are in [SKILL.md](SKILL.md). This is an agent-guided
 workflow, not a README watcher or background orchestration service.
 
-### What is not mandatory
+### Acceptance without extra gates
 
-A separate `SPEC.md`, supplied stubs, task manifest, copied runner, and
-elaborate evidence packets are **not entry requirements**. Use existing project commands and records. Module READMEs,
-precise supporting schemas and additional qualification are useful only where
-they remove material uncertainty.
+Automated behavioral tests are the default acceptance mechanism. The implementing
+agent designs and implements the tests, runs them, evaluates the results, corrects
+defects, and delivers. Reproducible results do not require independently authored
+tests, a separate acceptance owner, a reviewer session, or an explicit PASS
+message. Independent review is optional and proportionate to risk, unless the
+approved project contract explicitly requires it. The owner may arrange it
+outside the run. If required review is missing, report acceptance as blocked;
+do not hand off implementation. Optional review does not gate delivery.
+
+A separate `SPEC.md`, supplied stubs, task manifest, copied runner, and elaborate
+evidence packets are **not entry requirements**. Use existing project commands
+and records. Module READMEs, precise supporting schemas and additional
+qualification are useful only where they remove material uncertainty.
 
 For difficult behavior, use a small deterministic oracle where it provides
 useful evidence. Do not build a separate reference implementation.
@@ -132,9 +146,8 @@ happened. Treat failure and refusal as user journeys. For example, keep a draft
 after an interrupted save, distinguish an unconfirmed save from a completed
 one, and give the user a clear next step.
 
-Agree on acceptance through five lenses. Apply the first three to
-consequential user tasks and the last two to the code, trust boundaries, and
-maintenance tasks that support them:
+Use these questions to spot coverage gaps in consequential user tasks and
+at the code, trust, and maintenance boundaries that support them:
 
 1. **User journey:** Can the intended user find, complete, and recover the task
    without unnecessary help? Use observation of representative users when
@@ -152,9 +165,9 @@ maintenance tasks that support them:
    for people and agents alike. Agent success does not demonstrate human
    maintainability.
 
-None of these lenses establishes the others. Keep evidence in the existing
-acceptance record and call out what remains unverified. See the
-[skill's process for behavioral acceptance](SKILL.md#2-establish-behavioral-acceptance).
+These questions guide testing and evidence; they are not separate gates. Report
+material gaps rather than treating one kind of evidence as proof of another. See
+[the skill's testing guidance](SKILL.md#2-establish-behavioral-acceptance).
 
 ## Incremental development
 
@@ -164,10 +177,10 @@ contract, the current README and the implementation to identify what actually
 changes, what stays the same and what was never fulfilled.
 
 Reuse decisions, implementation and acceptance checks where they still apply.
-Establish behavioral acceptance for new or changed behavior before
-implementation, preserve unchanged obligations, and check for regressions where
-existing behavior is affected. Removing a promise is not by itself permission
-to remove working functionality, break compatibility or delete data.
+Derive tests for new or changed behavior, preferably before implementing it.
+Preserve unchanged obligations and regression coverage. Removing a promise is not
+by itself permission to remove working functionality, break compatibility or
+delete data.
 
 Complete the entire agreed increment in one invocation. In the delivery report,
 distinguish newly verified behavior from earlier evidence, outstanding
@@ -197,6 +210,8 @@ overlap: a command that itself exits 124 also returns 124. The `FAIL`, `TIMEOUT`
 and `INTERRUPTED` diagnostic labels distinguish those outcomes. Progress
 diagnostics identify checks by their position in the supplied command list
 without echoing command text; command output still passes through unchanged.
+A `PASS check` diagnostic means only that the command exited zero; read the
+native test results to see what ran and what passed.
 
 The helper does not call models, format, commit, discard, create logs or decide
 which tests establish acceptance. Commands inherit process permissions and may
@@ -288,7 +303,7 @@ comparative result.
 | Decision | Rationale | Status |
 | --- | --- | --- |
 | Develop readme-loop independently from spec-loop and SIE. | Keep its scope and costs accountable to this workflow. | Approved |
-| README-first; deterministic behavioral acceptance; implementation freedom. | The approved contract defines success; the same agent runs checks that others can reproduce. | Approved |
+| README-first; automated behavioral tests by default; implementation freedom. | The approved contract defines success; the implementing agent owns testing and delivery. Independent review gates acceptance only when explicitly required by that contract. | Approved |
 | Lightweight default; references, kits and stronger verification justified by risk/reuse rather than universally required. | Optimize total engineering effort and time to value. | Approved |
 | Native checks, single-pass acceptance, same-session correction. | Remove routine repetition without treating incomplete evidence as success. | Approved |
 | One agent and one continuing context through one authorized invocation and complete agreed deliverable. | Keep responsibility and accumulated context in the run; no delegation or internal approval gates. | Approved |
