@@ -1,26 +1,32 @@
 ---
 name: readme-loop
-description: One agent completes the agreed README scope in one invocation, from clarification through deterministic behavioral verification and correction. No delegation, secondary model calls, or task kit.
+description: Build or extend software from an agreed README. The same agent designs, runs, and evaluates project-native behavioral tests and delivers the agreed scope in one invocation.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # readme-loop
 
-Agree through the README. Implement freely. Accept through behavioral evidence.
+Agree through the README. Implement freely. Demonstrate correctness through
+behavioral testing.
 Optimize total engineering cost and time to a useful, adequately correct result,
 not coder cost, artifact count or verification volume in isolation.
 
-One agent, one continuing implementation context, one authorized invocation,
-and one complete agreed deliverable are mandatory. The same agent clarifies
-requirements, prepares acceptance, implements, tests, evaluates, corrects, and
-delivers. Never launch, request, schedule, or delegate work to another agent,
-including acceptance authors, independent model reviewers, researchers,
-implementation or correction workers, supervisors, and parallel or recursive
-agents. Never make secondary model calls, including for judgment or verification.
-No configuration, invocation argument, or authorization within this run
-overrides this rule. An owner may commission independent review outside readme-loop.
+The implementing agent owns the full lifecycle in one authorized invocation:
+agree the scope, design and implement tests, implement the behavior, run the
+tests, evaluate results, correct defects, and deliver. Automated behavioral tests
+are the default acceptance mechanism. Do not require independently authored
+tests, a separate acceptance owner, a reviewer session, or an explicit PASS
+message by default.
+
+Independent review is optional and proportionate to risk, unless the approved
+project contract explicitly requires it. The owner may arrange it outside this
+run. Plan for required review in preflight, incorporate its findings and correct
+defects in the same implementation context; if required review is missing,
+report that acceptance is blocked. Optional review does not gate delivery.
+Do not hand off ownership, launch or delegate to another agent, or make
+secondary model calls, including through scripts or integrations.
 
 Retain accumulated context throughout. Do not intentionally switch contexts,
 fork the work, or hand off an unfinished run. Host-managed compaction and
@@ -47,10 +53,11 @@ Installation and invocation are described in [README.md](README.md).
   caps. External caps do not authorize a new route or secondary model calls.
 - Do not install dependencies, bypass permissions or silently change models.
   A timeout or prompt instruction is not a monetary spending limit.
-- Protect accepted requirements and the meaning of acceptance checks from
-  implementation changes. Use an appropriately isolated workspace and run
-  checks against the candidate from outside its trust boundary when risk
-  warrants it. Execute those checks yourself. File protection is not a sandbox.
+- Preserve accepted requirements and regression coverage. Use an appropriately
+  isolated workspace and run checks against the candidate from outside its trust
+  boundary when risk warrants it. The implementing agent runs the checks; an
+  isolated check does not require a separate acceptance owner. File protection
+  is not a sandbox.
 - New behavior, data access, destructive effects or other authority outside the
   agreed scope block affected work. Continue unblocked work yourself only
   within the owner's permission; do not keep retrying an unresolved decision.
@@ -206,11 +213,11 @@ When working on an existing project:
   wherever they remain applicable.
 - Identify dependencies and affected guarantees, including interactions with
   unchanged functionality.
-- Establish behavioral acceptance for new or changed behavior before
-  implementing it.
-- Preserve unchanged acceptance obligations. When an approved requirement
-  supersedes an earlier one, update only the affected acceptance checks and
-  record why their expected behavior changed.
+- Derive tests for new or changed behavior from the agreed README, preferably
+  before implementing that behavior.
+- Preserve unchanged acceptance obligations and regression coverage. When an
+  approved requirement supersedes an earlier one, update only the affected
+  checks and record why their expected behavior changed.
 - Do not assume removing a promise from the README necessarily authorizes
   removing working functionality, breaking compatibility, or deleting data.
 - Make the smallest complete implementation change that satisfies the agreed
@@ -232,16 +239,13 @@ semantic change and its consequences.
 
 ### Required preflight: make the whole run executable
 
-Before implementation, walk every required acceptance check, including final
-integration, safety/failure cases and recovery. For each, identify what must run,
-what evidence would count, and what it needs: the exact host or environment,
-fixtures and services, toolchains and isolation, permitted data, and any
-participants, approvals, or time windows. Inspect what is
-actually available; an installed tool is not a provisioned environment, and a
-compile or simulated pass does not supply missing runtime evidence. Reuse
-established facts and do ordinary local discovery without asking. Keep this
-proportional: a few lines in the initial plan can be enough; no separate
-document is required.
+Before implementation, check that required verification, including integration
+and consequential failure or recovery paths, is feasible. Check the environment,
+fixtures, tools, isolation, permitted data and any explicitly required review or
+approval as applicable. Inspect what is actually available; an installed tool
+is not a provisioned environment, and a compile or simulated pass does not
+supply missing runtime evidence. Reuse established facts and do ordinary local
+discovery without asking. Keep this proportional; no separate document is required.
 
 If anything essential is missing, **ask before starting the affected work**.
 Batch all known consequential gaps in one message. For each, say exactly what
@@ -259,15 +263,13 @@ routine work or a reason to ask again at each milestone.
 
 ## 2. Establish behavioral acceptance
 
-The approved README and incorporated contracts define success. Before coding,
-the executing agent maps their important promises to deterministic behavioral
-checks or other explicit evidence. Use an existing test target or a short section in an existing
-record—not a mandatory new document or manifest. Include successful behavior,
-consequential failures, prohibited effects and relevant cross-boundary behavior.
-Keep public examples executable where practical. Identify what satisfies each
-applicable criterion and what evidence would establish it. Use five lenses for
-acceptance. Apply the first three to consequential user tasks, and evaluate
-the last two at the relevant code, trust, and maintenance boundaries. Treat
+Derive meaningful tests from the approved README and incorporated contracts,
+preferably before implementing the affected behavior. Use ordinary project-native
+unit, behavioral, integration, and end-to-end tests at the level each promise
+needs. Test actual effects, including consequential failures, prohibited effects,
+and relevant cross-boundary behavior. Keep public examples executable where
+practical. Use existing test targets; no separate acceptance plan or manifest
+is required. Use these questions to find gaps, not as separate gates. Treat
 consequential failures and refusals as user journeys, not just test cases:
 
 1. **User journey — can the intended user achieve their goal?** Identify the
@@ -296,10 +298,10 @@ consequential failures and refusals as user journeys, not just test cases:
    Check preservation of unrelated work and accepted requirements. Distinguish
    agent or automated evidence from observed human maintainability.
 
-None of these lenses establishes the others. Use them in the existing
-acceptance record. Scale evidence to the consequences, reuse what still applies,
-and put required users, environments, and other conditions in preflight. Give a concern explicit
-coverage if its distinct criterion or evidence would otherwise get lost.
+Scale evidence to the consequences and reuse what still applies. Where tests
+cannot establish a material claim (for example, usability for representative
+users), gather the appropriate evidence if required by the contract; otherwise
+limit the claim to what was tested.
 
 Prefer public interfaces and observable effects. Do not freeze production
 architecture merely to match a reference. Use the smallest external fixture or
@@ -313,12 +315,11 @@ what rejects meaningful incorrect behavior; a generic exit-0 command alone does
 not establish that behavioral tests ran. Qualify only to the depth the risk needs.
 Use focused fixtures or small deterministic oracles, not a second implementation.
 
-Checks must be reproducible without the implementing agent's verdict. That
-makes evidence independently executable, not independently authored or reviewed.
+Make checks reproducible without relying on the implementing agent's verdict.
 Do not weaken accepted checks, fixtures, or promises to make a candidate pass.
 Correct a faulty check against the approved contract, record the reason, and
-show that the corrected check rejects relevant wrong behavior. Ask the owner
-only if a change to the approved contract is necessary.
+show that the corrected check still protects the required behavior. Ask the
+owner only if a change to the approved contract is necessary.
 
 ## 3. Complete the agreed scope
 
@@ -355,11 +356,10 @@ artifacts. Checks must not silently modify accepted source; use disposable
 snapshots/external fixtures where required and inspect relevant final state.
 Run representative user-facing behavior, not just compilation. Judge only what
 was actually exercised; simulation and source review are not live integration.
-Evaluate all applicable acceptance lenses on the candidate. A usable product
-with passing functional tests can still be needlessly complex or insecure.
-Report material findings and evidence for each lens; do not add a review stage
-or empty checklist. Mark missing evidence as not verified, not passed, and
-explain why if a lens does not apply.
+Evaluate the results against the agreed scope and check material clarity and
+security concerns that tests cannot settle. Report material findings and gaps;
+do not turn the coverage questions into a checklist or review stage. Mark
+missing evidence as not verified, not passed.
 
 Correct defects directly in the same session. Recheck affected guarantees and
 necessary regressions against the corrected candidate. A serious unresolved
@@ -380,9 +380,9 @@ same run and retain its context. Do not spend merely because budget remains.
 Deliver one concise result in an existing record or response:
 
 - Outcome and source state; selected README paths and scope.
-- Commands/results and evidence for the applicable lenses; leave durable paths
-  to contracts, code, and checks so another developer can reproduce the result.
-  State important gaps and remaining risks.
+- Commands and actual results; leave durable paths to contracts, code, and
+  checks so another developer can reproduce the result. State important gaps
+  and remaining risks.
 - Measured elapsed time and actual reported model cost for preparation,
   implementation, evaluation and correction where available. Separate idle
   waits and operator effort; unavailable values are unknown, never zero. Label
